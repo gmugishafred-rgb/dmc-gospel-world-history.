@@ -32,8 +32,9 @@ function addGenerated(base,kind,serial){
  }else if(kind===2){
   enq="Which statement best explains the lesson connected with "+base.ref+"?";
   rwq="Ni iyihe nteruro isobanura neza isomo riri muri "+base.ref+"?";
-  ena=pickOptions(base.en.why,allWhy,serial);rwa=pickOptions(base.rw.why,seedQuestions.map(q=>q.rw.why),serial);correct=ena.indexOf(base.en.why);
-  correct=rwa.indexOf(base.rw.why);
+  const sharedChoices=pickOptions(base.en.why,allWhy,serial);
+  ena=sharedChoices.slice();rwa=sharedChoices.map(x=>seedQuestions.find(q=>q.en.why===x)?.rw.why||x);
+  correct=sharedChoices.indexOf(base.en.why);
   whyEn=base.en.why;whyRw=base.rw.why;
  }else if(kind===3){
   enq="According to "+base.ref+", what is the correct answer to this Bible question: "+base.en.q;
@@ -71,7 +72,7 @@ seedQuestions.forEach((q,i)=>{for(let k=0;k<6;k++)addGenerated(q,k,i+k);if(i<38)
 const root=document.getElementById("quizApp");if(!root)return;
 let pool=[],index=0,score=0,correct=0,answered=false,lang="en";
 const $=id=>document.getElementById(id),bestKey="dmcBibleQuizBest";
-const seedQuestions=questions.slice();
+
 const ui={en:{title:"Bible Quiz — Genesis to Revelation",intro:"Test your knowledge with questions from all 66 books of the Bible.",difficulty:"Difficulty",book:"Bible book",all:"All books — Genesis to Revelation",start:"Start quiz",points:"points",question:"Question",next:"Next question",finish:"See my results",correct:"✓ Correct! +5 points",wrong:"✗ Not quite. +0 points",answer:"Correct answer:",well:"Well done!",result:"Round complete",summary:"You answered",of:"out of",restart:"Play again",home:"Home",best:"Personal best",message:"Keep studying God's Word!"},rw:{title:"Ikizamini cya Bibiliya — Itangiriro kugeza Ibyahishuwe",intro:"Gerageza ubumenyi bwawe ukoresheje ibibazo byo mu bitabo 66 bya Bibiliya.",difficulty:"Urwego",book:"Igitabo cya Bibiliya",all:"Ibitabo byose — Itangiriro kugeza Ibyahishuwe",start:"Tangira ikizamini",points:"amanota",question:"Ikibazo",next:"Ikibazo gikurikira",finish:"Reba amanota yawe",correct:"✓ Ni byo! +5",wrong:"✗ Si byo. +0",answer:"Igisubizo nyacyo:",well:"Ni byiza!",result:"Ikizamini kirarangiye",summary:"Wasubije neza",of:"muri",restart:"Ongera ukine",home:"Ahabanza",best:"Amanota yawe meza",message:"Komeza kwiga Ijambo ry'Imana!"}};
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function start(){lang=$("quizLanguage").value;const level=$("quizLevel").value,book=$("quizBook").value;pool=shuffle(questions.filter(q=>(level==="All"||q.level===level)&&(book==="All"||q.book===book))).slice(0,10);index=0;score=0;correct=0;$("quizSetup").classList.add("hidden");$("quizPlay").classList.remove("hidden");$("quizResult").classList.add("hidden");render()}
