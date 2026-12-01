@@ -415,4 +415,35 @@ if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serv
 /* My Books PDF upload: browser-local IndexedDB storage */
 (()=>{const form=document.getElementById('myBookUploadForm');if(!form)return;const status=document.getElementById('myBookUploadStatus'),cards=document.getElementById('myBookCards');let db;const req=indexedDB.open('DMCMyBooksPDFs',1);req.onupgradeneeded=()=>req.result.createObjectStore('pdfs',{keyPath:'id',autoIncrement:true});req.onsuccess=()=>{db=req.result;render();};req.onerror=()=>status.textContent='PDF storage is not available in this browser.';function render(){if(!db)return;const tx=db.transaction('pdfs','readonly'),q=tx.objectStore('pdfs').getAll();q.onsuccess=()=>{q.result.forEach(b=>{if(cards.querySelector('[data-pdf-id="'+b.id+'"]'))return;const url=URL.createObjectURL(b.file),el=document.createElement('article');el.className='card';el.dataset.pdfId=b.id;const h=document.createElement('h3');h.textContent=b.title;const p=document.createElement('p');p.className='muted';p.textContent='PDF • Saved on this device';const a=document.createElement('a');a.className='btn gold';a.href=url;a.target='_blank';a.rel='noopener';a.textContent='Read PDF';const d=document.createElement('a');d.className='btn';d.href=url;d.download=b.file.name;d.textContent='Download';const del=document.createElement('button');del.className='btn';del.textContent='Delete';del.onclick=()=>{if(confirm('Delete this PDF from My Books?')){db.transaction('pdfs','readwrite').objectStore('pdfs').delete(b.id).onsuccess=()=>{el.remove();};}};el.append(h,p,a,d,del);cards.appendChild(el);});};}form.addEventListener('submit',e=>{e.preventDefault();if(!db){status.textContent='Storage is still opening. Try again.';return;}const file=document.getElementById('myBookUploadPdf').files[0],title=document.getElementById('myBookUploadTitle').value.trim();if(!file||file.type!=='application/pdf'){status.textContent='Please select a PDF file.';return;}const tx=db.transaction('pdfs','readwrite');tx.objectStore('pdfs').add({title,file,added:Date.now()});tx.oncomplete=()=>{status.textContent='PDF saved in My Books on this device.';form.reset();render();};tx.onerror=()=>status.textContent='Could not save this PDF. It may be too large for browser storage.';});})();
 </script>
+<script id="dmcUploadTranslations">
+(function(){
+  const messages = {
+    rw: {heading:"📤 Shyiraho igitabo cya PDF", help:"Hitamo PDF, wandike umutwe w'igitabo, hanyuma ukibike muri My Books kuri iki gikoresho.", title:"Umutwe w'igitabo", titlePlaceholder:"Andika umutwe w'igitabo", file:"Dosiye ya PDF", save:"Bika PDF muri My Books"},
+    en: {heading:"📤 Upload a PDF book", help:"Choose a PDF, give it a title and save it in My Books on this device.", title:"Book title", titlePlaceholder:"Book title", file:"PDF document", save:"Save PDF to My Books"},
+    fr: {heading:"📤 Ajouter un livre PDF", help:"Choisissez un PDF, donnez-lui un titre et enregistrez-le dans Mes livres sur cet appareil.", title:"Titre du livre", titlePlaceholder:"Titre du livre", file:"Document PDF", save:"Enregistrer le PDF dans Mes livres"}
+  };
+  function updateUploadLanguage(){
+    const selector=document.getElementById("appLanguage");
+    const lang=(selector && messages[selector.value]) ? selector.value : "rw";
+    const m=messages[lang], form=document.getElementById("myBookUploadForm");
+    if(!form) return;
+    const card=form.parentElement;
+    const heading=card.querySelector("h3");
+    const help=card.querySelector("p");
+    const titleLabel=form.querySelector('label[for="myBookUploadTitle"]');
+    const fileLabel=form.querySelector('label[for="myBookUploadPdf"]');
+    const titleInput=document.getElementById("myBookUploadTitle");
+    const saveButton=form.querySelector('button[type="submit"]');
+    if(heading) heading.textContent=m.heading;
+    if(help) help.textContent=m.help;
+    if(titleLabel) titleLabel.textContent=m.title;
+    if(fileLabel) fileLabel.textContent=m.file;
+    if(titleInput) titleInput.placeholder=m.titlePlaceholder;
+    if(saveButton) saveButton.textContent=m.save;
+  }
+  const selector=document.getElementById("appLanguage");
+  if(selector) selector.addEventListener("change",updateUploadLanguage);
+  updateUploadLanguage();
+})();
+</script>
 </body></html>
