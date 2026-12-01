@@ -69,6 +69,35 @@ function addGenerated(base,kind,serial){
 }
 seedQuestions.forEach((q,i)=>{for(let k=0;k<6;k++)addGenerated(q,k,i+k);if(i<38)addGenerated(q,6,i+6)});
 
+// Expanded challenge bank: generates 500+ Advanced questions using the original 66-book seed set.
+const challengeSeeds=questions.slice(0,66);
+const challengeTemplates=[
+ (b)=>({en:"Which book contains the passage cited for this account? "+b.en.q,rw:"Ni ikihe gitabo kirimo umurongo uvuga iyi nkuru? "+b.rw.q,opts:[b.book],why:"This account is represented in "+b.book+" ("+b.ref+").",whyRw:"Iyi nkuru iri muri "+b.book+" ("+b.ref+")."}),
+ (b)=>({en:"Which citation is specifically associated with this account? "+b.en.q,rw:"Ni uwuhe murongo ufitanye isano n'iyi nkuru? "+b.rw.q,opts:[b.ref],why:"The reference associated with this account is "+b.ref+".",whyRw:"Umurongo ujyanye n'iyi nkuru ni "+b.ref+"."}),
+ (b)=>({en:"Which book is the source for the teaching or event described? "+b.en.why,rw:"Ni ikihe gitabo kivuga ku nyigisho cyangwa ibyabaye bisobanuwe? "+b.rw.why,opts:[b.book],why:"The seed study passage is from "+b.book+".",whyRw:"Icyo twifashishije kiri mu "+b.book+"."}),
+ (b)=>({en:"Identify the book from its Bible-study clue: "+b.en.why,rw:"Menya igitabo ukoresheje iki kimenyetso: "+b.rw.why,opts:[b.book],why:"The clue is drawn from "+b.book+"; see "+b.ref+".",whyRw:"Iki kimenyetso gishingiye kuri "+b.book+"; soma "+b.ref+"."}),
+ (b)=>({en:"Which book's passage should you consult to verify this answer? "+b.en.q,rw:"Ni ikihe gitabo wasoma kugira ngo ugenzure iki gisubizo? "+b.rw.q,opts:[b.book],why:"Verify it in "+b.ref+".",whyRw:"Genzura muri "+b.ref+"."}),
+ (b)=>({en:"Which biblical book is tied to the cited evidence? "+b.ref,rw:"Ni ikihe gitabo cya Bibiliya gifitanye isano n'iyi gihamya? "+b.ref,opts:[b.book],why:"The reference belongs to "+b.book+".",whyRw:"Uyu murongo uri mu "+b.book+"."}),
+ (b)=>({en:"Which book should be opened for the passage behind this question? "+b.en.q,rw:"Ni ikihe gitabo wafungura ngo usome ahavugwa muri iki kibazo? "+b.rw.q,opts:[b.book],why:"The passage is located in "+b.book+" ("+b.ref+").",whyRw:"Iyi passage iboneka muri "+b.book+" ("+b.ref+")."}),
+ (b)=>({en:"Which Bible book is linked to this Scripture reference? "+b.ref,rw:"Ni ikihe gitabo gifitanye isano n'uyu murongo? "+b.ref,opts:[b.book],why:"The book is "+b.book+".",whyRw:"Igitabo ni "+b.book+"."}),
+ (b)=>({en:"Choose the source book for the lesson summarized here: "+b.en.why,rw:"Hitamo igitabo isomo risobanuwe hano rikomokamo: "+b.rw.why,opts:[b.book],why:"This summary is linked to "+b.book+" and "+b.ref+".",whyRw:"Iri somo rihuzwa na "+b.book+" na "+b.ref+"."}),
+ (b)=>({en:"Which book is the most direct reference for the question below? "+b.en.q,rw:"Ni ikihe gitabo cy'ingenzi wasomamo igisubizo cy'iki kibazo? "+b.rw.q,opts:[b.book],why:"The direct reference is "+b.ref+".",whyRw:"Umurongo w'ingenzi ni "+b.ref+"."})
+];
+const bookList=challengeSeeds.map(x=>x.book), allRefs=challengeSeeds.map(x=>x.ref);
+const wrongBook=(correct,seed)=>{let choices=bookList.filter(x=>x!==correct);return [correct,choices[(seed*7)%choices.length],choices[(seed*13+3)%choices.length],choices[(seed*19+9)%choices.length]]};
+const wrongRefs=(correct,seed)=>{let choices=allRefs.filter(x=>x!==correct);return [correct,choices[(seed*5)%choices.length],choices[(seed*11+2)%choices.length],choices[(seed*17+6)%choices.length]]};
+let challengeAdded=0;
+for(let n=0;n<500;n++){
+ const b=challengeSeeds[n%challengeSeeds.length],tpl=challengeTemplates[Math.floor(n/challengeSeeds.length)%challengeTemplates.length](b);
+ let opts=tpl.opts[0]===b.book?wrongBook(b.book,n):wrongRefs(b.ref,n);
+ const c=0, enA=opts.slice(), rwA=opts.slice();
+ // Shuffle the correct option position deterministically to avoid always selecting A.
+ const rotate=n%4;for(let r=0;r<rotate;r++){enA.push(enA.shift());rwA.push(rwA.shift());}
+ const correct=enA.indexOf(tpl.opts[0]);
+ questions.push({book:b.book,level:"Advanced",en:{q:tpl.en,a:enA,why:tpl.why},rw:{q:tpl.rw,a:rwA,why:tpl.whyRw},c:correct,ref:b.ref});
+ challengeAdded++;
+}
+
 const root=document.getElementById("quizApp");if(!root)return;
 let pool=[],index=0,score=0,correct=0,answered=false,lang="en";
 const $=id=>document.getElementById(id),bestKey="dmcBibleQuizBest";
