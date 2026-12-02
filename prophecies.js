@@ -30,7 +30,7 @@ function render(){
  const cat=filter.value;
  const rows=prophecies.filter(x=>(cat==="all"||x.c===cat)&&[x.t,x.c,x.p,x.f,x.d,x.s].join(" ").toLocaleLowerCase().includes(q));
  count.textContent=rows.length+" / "+prophecies.length+" ubuhanuzi";
- root.innerHTML=rows.map(x=>'<article class="card"><span class="tag">'+esc(x.c)+'</span><h3 style="margin-top:9px">'+esc(x.t)+'</h3><p><b>Ubuhanuzi:</b> '+esc(x.p)+'</p><p><b>Isohozwa / aho buvugwa:</b> '+esc(x.f)+'</p><p>'+esc(x.d)+'</p><p class="muted">'+esc(x.s)+'</p></article>').join("")||'<p class="muted">Nta buhanuzi buhuye n'ibyo washakishije.</p>';
+ root.innerHTML=rows.map(x=>'<article class="card"><span class="tag">'+esc(x.c)+'</span><h3 style="margin-top:9px">'+esc(x.t)+'</h3><p><b>Ubuhanuzi:</b> '+esc(x.p)+'</p><p><b>Isohozwa / aho buvugwa:</b> '+esc(x.f)+'</p><p>'+esc(x.d)+'</p><p class="muted">'+esc(x.s)+(x.src&&x.src.length?'<p class="muted"><b>Inyandiko zifashishijwe:</b> '+x.src.map(a=>'<a href="'+esc(a[1])+'" target="_blank" rel="noopener noreferrer">'+esc(a[0])+'</a>').join(' • ')+'</p>':'')+'</article>'.join("")||'<p class="muted">Nta buhanuzi buhuye n'ibyo washakishije.</p>';
 }
 search.addEventListener("input",render);filter.addEventListener("change",render);render();
 })();
